@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace ConfigEntryExt.Utils {
 	internal static class ConfigMigrationHelper {
@@ -34,7 +35,9 @@ namespace ConfigEntryExt.Utils {
 		public static bool TryRemoveOrphanedEntry(ConfigFile configFile, SectionKeyPair orphanedName)
 			=> GetOrphanedEntriesFrom(configFile).Remove(orphanedName.ToConfigDefinition());
 
+		private static readonly ConditionalWeakTable<ConfigFile, IDictionary<ConfigDefinition, string>> cachedOrphanedEntries = [];
 		private static IDictionary<ConfigDefinition, string> GetOrphanedEntriesFrom(ConfigFile configFile)
-			=> (IDictionary<ConfigDefinition, string>)OrphanedEntriesProperty.GetValue(configFile);
+			=> cachedOrphanedEntries.GetValue(configFile,
+				cf => (IDictionary<ConfigDefinition, string>)OrphanedEntriesProperty.GetValue(cf));
 	}
 }

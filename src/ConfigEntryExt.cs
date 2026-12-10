@@ -66,6 +66,8 @@ namespace ConfigEntryExt {
 		/// <remarks>Will return <see langword="null"/> if referenced before calling <see cref="RegisterFor(BaseUnityPlugin)"/> on this instance.</remarks>
 		public ConfigEntry<TValue> ConfigEntry { get; private set; }
 
+		private ConfigDefinition CachedConfigDefinition => field ??= this.FullName.ToConfigDefinition();
+
 		/// <summary>
 		/// Registers a <see cref="ConfigEntry{T}"/> for the specified plugin, based on this instance's definition,
 		/// optionally migrating a related name that was registered on a previous execution before binding this one.
@@ -74,7 +76,7 @@ namespace ConfigEntryExt {
 		/// <returns>The registered <see cref="ConfigEntry{T}"/>.</returns>
 		/// <exception cref="InvalidOperationException">When an entry with the same section and key is already registered.</exception>
 		public ConfigEntry<TValue> RegisterFor(BaseUnityPlugin plugin) {
-			if(plugin.Config.ContainsKey(new ConfigDefinition(this.Section, this.Name)))
+			if(plugin.Config.ContainsKey(this.CachedConfigDefinition))
 				throw new InvalidOperationException($"Key '{this.Name}' in section '{this.Section}' already exists.");
 
 			bool migratedEntry = this.PreviousName.HasValue
