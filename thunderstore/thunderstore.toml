@@ -1,0 +1,42 @@
+[config]
+schemaVersion = "0.0.1"
+
+[general]
+repository = "https://thunderstore.io"
+
+[package]
+namespace = "PapitaConPure"
+name = "Papita Config Pack"
+description = "Provides an utility wrapper around BepInEx's ConfigEntry type for developers."
+websiteUrl = "https://github.com/PapitaConPure/ConfigEntryExt"
+containsNsfwContent = false
+
+[package.dependencies]
+bbepis-BepInExPack = "5.4.2122"
+
+[build]
+icon = "./icon.png"
+readme = "../README.md"
+outdir = "../dist"
+
+[[build.copy]]
+source = "../src/bin/Release/netstandard2.1/ConfigEntryExt.dll"
+target = "plugins/ConfigEntryExt/"
+
+[[build.copy]]
+source = "../src/bin/Release/netstandard2.1/ConfigEntryExt.pdb"
+target = "plugins/ConfigEntryExt/"
+
+[[build.copy]]
+source = "../CHANGELOG.md"
+target = "/"
+
+[[build.copy]]
+source = "../LICENSE"
+target = "/"
+
+[publish]
+communities = [ "riskofrain2" ]
+
+[publish.categories]
+riskofrain2 = [ "libraries" ]
