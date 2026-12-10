@@ -6,7 +6,7 @@ repository = "https://thunderstore.io"
 
 [package]
 namespace = "PapitaConPure"
-name = "Papita Config Pack"
+name = "PapitaConfigPack"
 description = "Provides an utility wrapper around BepInEx's ConfigEntry type for developers."
 websiteUrl = "https://github.com/PapitaConPure/ConfigEntryExt"
 containsNsfwContent = false
