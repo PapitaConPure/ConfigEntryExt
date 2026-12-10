@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace ConfigEntryExt {
+namespace ConfigEntryExt.Utils {
 	internal static class ConfigMigrationHelper {
 		//private Dictionary<ConfigDefinition, string> OrphanedEntries { get; } = ...
 		private static readonly PropertyInfo OrphanedEntriesProperty =

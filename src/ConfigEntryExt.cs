@@ -1,5 +1,6 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
+using ConfigEntryExt.Utils;
 using System;
 
 namespace ConfigEntryExt {
