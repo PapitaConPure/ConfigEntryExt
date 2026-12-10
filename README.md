@@ -1,4 +1,4 @@
-# Papita's ConfigEntryExt
+# Papita's Config Package
 I made this thing for my mods to use. It doesn't change anything Risk of Rain, so you can ignore it. Just don't disable or remove it.
 
 If you're a developer, feel free to use this. I only made this for myself and my silly way of doing things, though.
@@ -44,7 +44,7 @@ namespace SomeMod.Settings {
 		public static readonly ConstrainedConfigEntry<SomeOptions, ListEntryConstraint<SomeOptions>> Choice = new(
 			section: "Another Section",
 			name: "Choice of Your Life",
-			description: "This choice's description.",
+			description: "This choice's description. Also here's some <style=cIsUtility>funky styling!!!!</style>",
 			defaultValue: SomeOptions.A,
 			constraint: new(typeof(SomeOptions)));
 	}
@@ -53,6 +53,7 @@ namespace SomeMod.Settings {
 ```csharp
 //plugin.cs
 using BepInEx;
+using ConfigEntryExt;
 using SomeMod.Settings;
 
 namespace SomeMod {
@@ -73,11 +74,15 @@ namespace SomeMod {
 
 		//You might want a class to manage config entry registration
 		private void RegisterSettings() {
+			//RegisterFor() will use these. I prefer a regex for this but hey.
+			DescriptionModifiers.Register(description => description.Replace("<style=cIsUtility>", ""));
+			DescriptionModifiers.Register(description => description.Replace("</style>", ""));
+
 			//Observe migrations
-			ModSettings.Toggle.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.SomeInteger.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.SomeFraction.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
-			ModSettings.Choice.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.Toggle.ObserveConfigEntryMigrated(OnSettingMigrated);
+			ModSettings.SomeInteger.ObserveConfigEntryMigrated(OnSettingMigrated);
+			ModSettings.SomeFraction.ObserveConfigEntryMigrated(OnSettingMigrated);
+			ModSettings.Choice.ObserveConfigEntryMigrated(OnSettingMigrated);
 
 			//Realize and bind config entries from ConfigEntryExt definitions
 			Toggle = ModSettings.Toggle.RegisterFor(this);
@@ -86,11 +91,11 @@ namespace SomeMod {
 			Choice = ModSettings.Choice.RegisterFor(this);
 		}
 
-		//This is the only thing I use the migration observer for btw
-		private void ConfigEntryExt_SettingMigrated(
+		private void OnSettingMigrated(
 			object sender,
 			SectionKeyPair previous,
 			SectionKeyPair current) {
+			//This is the only thing I use the migration observer for btw
 			this.Logger.LogInfo($"Migrated setting {sender} - from '{previous}' to '{current}'.");
 		}
 	}
