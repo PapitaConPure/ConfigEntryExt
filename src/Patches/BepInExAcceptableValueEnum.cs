@@ -9,8 +9,6 @@ namespace ConfigEntryExt.Patches {
 		public IReadOnlyList<TValue> AcceptableValues { get; }
 
 		public AcceptableValueEnum(params TValue[] acceptableValues) : base(typeof(TValue)) {
-
-
 			if(acceptableValues == null)
 				throw new ArgumentNullException(nameof(acceptableValues));
 

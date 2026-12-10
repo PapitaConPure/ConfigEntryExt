@@ -2,6 +2,10 @@
 using System.Collections.Generic;
 
 namespace ConfigEntryExt {
+	/// <summary>
+	/// Provides an interface for applying description modifiers to <see cref="ConfigEntryExt"/> objects' descriptions
+	/// before they get registered as BepInEx config entries.
+	/// </summary>
 	public static class DescriptionModifiers {
 		private sealed class Modifier(Func<string, string> modifyFn): IDisposable {
 			Func<string, string> modifyFn = modifyFn;
@@ -15,6 +19,11 @@ namespace ConfigEntryExt {
 
 		private static readonly List<Modifier> Modifiers = [];
 
+		/// <summary>
+		/// Adds a the specified function as a new description modifier node in the modifiers chain.
+		/// </summary>
+		/// <param name="modifyFn">The function that the modifier node uses to modify a description and pass the result down the chain.</param>
+		/// <exception cref="ArgumentNullException"></exception>
 		public static void Register(Func<string, string> modifier) {
 			if(modifier == null)
 				throw new ArgumentNullException(nameof(modifier));
@@ -22,6 +31,9 @@ namespace ConfigEntryExt {
 			Modifiers.Add(new(modifier));
 		}
 
+		/// <summary>
+		/// Clears the chain of description modifiers, leaving it empty.
+		/// </summary>
 		public static void Clear() {
 			foreach(Modifier modifier in Modifiers)
 				modifier?.Dispose();
