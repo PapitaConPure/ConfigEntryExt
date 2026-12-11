@@ -12,18 +12,21 @@ namespace ConfigEntryExt.Utils {
 				BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
 			?? throw new MissingMemberException(typeof(ConfigFile).FullName, "OrphanedEntries");
 
-		public static bool HasOrphanedEntry(ConfigFile configFile, SectionKeyPair name)
-			=> GetOrphanedEntriesFrom(configFile).ContainsKey(name.ToConfigDefinition());
-
-		public static bool TryMigrate(ConfigFile configFile, SectionKeyPair previousName, SectionKeyPair currentName) {
+		public static bool TryMigrate(ConfigFile configFile, ConfigDefinition previousDefinition, ConfigDefinition currentDefinition) {
 			IDictionary<ConfigDefinition, string> orphanedEntries = GetOrphanedEntriesFrom(configFile);
 
-			ConfigDefinition previousDefinition = previousName.ToConfigDefinition();
-			if(!orphanedEntries.TryGetValue(previousDefinition, out string previousValue))
-				return false;
+			bool hasCurrentEntry = orphanedEntries.ContainsKey(currentDefinition);
 
-			ConfigDefinition currentDefinition = currentName.ToConfigDefinition();
-			if(orphanedEntries.ContainsKey(currentDefinition))
+			bool migratedEntry = !hasCurrentEntry && TryMigrate(orphanedEntries, previousDefinition, currentDefinition);
+			bool removedPreviousEntry = hasCurrentEntry && orphanedEntries.Remove(previousDefinition);
+
+			if(migratedEntry || removedPreviousEntry)
+				configFile.Save();
+
+			return migratedEntry;
+		}
+		private static bool TryMigrate(IDictionary<ConfigDefinition, string> orphanedEntries, ConfigDefinition previousDefinition, ConfigDefinition currentDefinition) {
+			if(!orphanedEntries.TryGetValue(previousDefinition, out string previousValue))
 				return false;
 
 			orphanedEntries.Remove(previousDefinition);
@@ -31,9 +34,6 @@ namespace ConfigEntryExt.Utils {
 
 			return true;
 		}
-
-		public static bool TryRemoveOrphanedEntry(ConfigFile configFile, SectionKeyPair orphanedName)
-			=> GetOrphanedEntriesFrom(configFile).Remove(orphanedName.ToConfigDefinition());
 
 		private static readonly ConditionalWeakTable<ConfigFile, IDictionary<ConfigDefinition, string>> cachedOrphanedEntries = [];
 		private static IDictionary<ConfigDefinition, string> GetOrphanedEntriesFrom(ConfigFile configFile)

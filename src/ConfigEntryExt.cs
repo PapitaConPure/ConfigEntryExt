@@ -2,6 +2,7 @@
 using BepInEx.Configuration;
 using ConfigEntryExt.Utils;
 using System;
+using System.Collections.Generic;
 
 namespace ConfigEntryExt {
 	/// <summary>
@@ -66,7 +67,7 @@ namespace ConfigEntryExt {
 		/// <remarks>Will return <see langword="null"/> if referenced before calling <see cref="RegisterFor(BaseUnityPlugin)"/> on this instance.</remarks>
 		public ConfigEntry<TValue> ConfigEntry { get; private set; }
 
-		private ConfigDefinition CachedConfigDefinition => field ??= this.FullName.ToConfigDefinition();
+		protected ConfigDefinition CachedConfigDefinition => field ??= this.FullName.ToConfigDefinition();
 
 		/// <summary>
 		/// Registers a <see cref="ConfigEntry{T}"/> for the specified plugin, based on this instance's definition,
@@ -80,7 +81,9 @@ namespace ConfigEntryExt {
 				throw new InvalidOperationException($"Key '{this.Name}' in section '{this.Section}' already exists.");
 
 			bool migratedEntry = this.PreviousName.HasValue
-				&& this.TryMigrate(plugin.Config);
+				&& ConfigMigrationHelper.TryMigrate(plugin.Config,
+					this.PreviousName.Value.ToConfigDefinition(),
+					this.CachedConfigDefinition);
 
 			this.ConfigEntry = this.MaterializeAndBind(plugin);
 
@@ -90,28 +93,9 @@ namespace ConfigEntryExt {
 			return this.ConfigEntry;
 		}
 
-		private bool TryMigrate(ConfigFile configFile) {
-			SectionKeyPair previousName = this.PreviousName.Value;
-
-			bool hasCurrentOrphanedEntry = ConfigMigrationHelper.HasOrphanedEntry(configFile, this.FullName);
-
-			bool migratedEntry = !hasCurrentOrphanedEntry
-				&& ConfigMigrationHelper.TryMigrate(configFile, previousName, this.FullName);
-
-			bool removedPreviousEntry = hasCurrentOrphanedEntry
-				&& ConfigMigrationHelper.TryRemoveOrphanedEntry(configFile, previousName);
-
-			if(migratedEntry || removedPreviousEntry)
-				configFile.Save();
-
-			return migratedEntry;
-		}
-
 		/// <remarks>Should call <see cref="BaseUnityPlugin.Config.Bind"/> on the <paramref name="plugin"/>.</remarks>
 		protected virtual ConfigEntry<TValue> MaterializeAndBind(BaseUnityPlugin plugin)
-			=> plugin.Config.Bind(
-				this.Section, this.Name, this.Default,
-				new ConfigDescription(this.ModifiedDescription, null));
+			=> plugin.Config.Bind(this.CachedConfigDefinition, this.Default, new ConfigDescription(this.ModifiedDescription, null));
 
 		public void ObserveConfigEntryChanged(EventHandler handler) {
 			this.ConfigEntry.SettingChanged += handler;

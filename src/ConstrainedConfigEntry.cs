@@ -33,7 +33,8 @@ namespace ConfigEntryExt {
 
 		protected override ConfigEntry<TValue> MaterializeAndBind(BaseUnityPlugin plugin)
 			=> plugin.Config.Bind(
-				this.Section, this.Name, this.Default,
+				this.CachedConfigDefinition,
+				this.Default,
 				new ConfigDescription(this.ModifiedDescription, this.Constraint.AcceptableValue));
 	}
 }
